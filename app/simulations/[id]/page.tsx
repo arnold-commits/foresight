@@ -2,11 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { AppHeader } from "@/components/AppHeader";
-import { BranchTimeline } from "@/components/timeline/BranchTimeline";
-import { HeadlineMetrics } from "@/components/results/HeadlineMetrics";
-import { BranchCards } from "@/components/results/BranchCards";
-import { FlagList } from "@/components/results/FlagList";
-import { Narration } from "@/components/results/Narration";
+import { ResultsInteractive } from "@/components/results/ResultsInteractive";
 import { ShareButton } from "@/components/results/ShareButton";
 import { Disclaimer } from "@/components/Disclaimer";
 import { TEMPLATES, isTemplateId } from "@/lib/agents/templates";
@@ -33,12 +29,10 @@ export default async function SimulationPage({
     .eq("id", params.id)
     .maybeSingle();
 
-  if (!sim || !sim.engine_output) notFound();
+  if (!sim || !sim.engine_output || !isTemplateId(sim.template_id)) notFound();
 
   const output = sim.engine_output as EngineOutput;
-  const templateLabel = isTemplateId(sim.template_id)
-    ? TEMPLATES[sim.template_id].label
-    : sim.template_id;
+  const templateLabel = TEMPLATES[sim.template_id].label;
 
   return (
     <div className="min-h-screen">
@@ -62,11 +56,13 @@ export default async function SimulationPage({
           </div>
         </div>
 
-        <HeadlineMetrics metrics={output.headline} />
-        <BranchTimeline output={output} />
-        <Narration simulationId={sim.id} initial={sim.narration} />
-        <FlagList flags={output.flags} />
-        <BranchCards branches={output.branches} />
+        <ResultsInteractive
+          simulationId={sim.id}
+          templateId={sim.template_id}
+          initialParameters={sim.parameters as Record<string, unknown>}
+          initialOutput={output}
+          initialNarration={sim.narration}
+        />
         <Disclaimer />
       </main>
     </div>
