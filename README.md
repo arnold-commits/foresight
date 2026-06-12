@@ -28,23 +28,27 @@ LLM-generated.
 
 ## Setup
 
+> **Isolation rule:** Foresight runs in its **own Supabase project** and its
+> **own Vercel project**. It must never be configured with PracticePilot's
+> Supabase URL, anon key, or service key — no environment, preview included.
+
 1. `npm install`
-2. Copy `.env.example` → `.env.local` and fill in Supabase + Anthropic keys.
-   `ANTHROPIC_MODEL` defaults to `claude-sonnet-4-6`; swap models via env only.
-3. Apply `supabase/migrations/20260612230000_foresight_core_schema.sql`
-   (repo root) to the Supabase project. All Foresight tables are
-   `foresight_`-prefixed and coexist with PracticePilot tables; auth.users is
-   shared. **Not yet applied to the live project.**
+2. Copy `.env.example` → `.env.local` and fill in keys for **Foresight's own
+   Supabase project** plus the Anthropic key. `ANTHROPIC_MODEL` defaults to
+   `claude-sonnet-4-6`; swap models via env only.
+3. Apply `supabase/migrations/20260612230000_foresight_core_schema.sql` to
+   Foresight's Supabase project. Tables keep the `foresight_` prefix as a
+   naming convention.
 4. Enable the Google OAuth provider in Supabase Auth for "Continue with
    Google" (magic links work out of the box).
 5. `npm run dev`
 
 ## Deploying on Vercel
 
-Create a separate Vercel project pointed at this repo with **Root Directory
-= `foresight/`**. The PracticePilot Vite app at the repo root is untouched
-and keeps its existing project. Add the env vars from `.env.example`
-(`NEXT_PUBLIC_STRIPE_ENABLED=false` until Stripe ships).
+Create a dedicated Vercel project for this repository (root directory is the
+repo root). Add the env vars from `.env.example` — pointing at Foresight's
+own Supabase project only — with `NEXT_PUBLIC_STRIPE_ENABLED=false` until
+Stripe ships.
 
 ## Plans
 
